@@ -113,8 +113,11 @@
 .ob .log { position: relative; }
 .ob .log div { font-size: 12.5px; position: relative; padding: 4px 0 12px 22px; }
 .ob .log div:last-child { padding-bottom: 4px; }
-.ob .log div::before { content: ""; position: absolute; left: 0; top: 7px; width: 10px; height: 10px; border-radius: 50%; background: #b9ae93; box-sizing: border-box; }
-.ob .log div:not(:last-child)::after { content: ""; position: absolute; left: 4px; top: 17px; bottom: -7px; width: 2px; background: #cfc6ae; }
+.ob .log div::before { content: ""; position: absolute; left: 0; top: 7px; width: 10px; height: 10px; border-radius: 50%; background: var(--o-accent); box-sizing: border-box; }
+.ob .log div:not(:last-child)::after { content: ""; position: absolute; left: 4px; top: 17px; bottom: -7px; width: 2px; background: var(--o-accent); }
+/* A live company: a dashed stub rises from the newest event, so it reads bottom-to-top and more stages can follow. */
+.ob .log.live { padding-top: 16px; }
+.ob .log.live::before { content: ""; position: absolute; left: 4px; top: 0; height: 26px; width: 2px; background: repeating-linear-gradient(to bottom, var(--o-accent) 0 4px, transparent 4px 8px); }
 .ob .log small { color: var(--o-muted); }
 .ob .log div.now::before { background: var(--o-accent); animation: ob-pulse 1.8s ease-out infinite; }
 @keyframes ob-pulse { 0% { box-shadow: 0 0 0 0 rgba(0,77,0,.45); } 100% { box-shadow: 0 0 0 9px rgba(0,77,0,0); } }

@@ -138,7 +138,7 @@ export default function Drawer({ lead, hits, events, settings, onClose }: { lead
         )}
 
         <div className="sec"><h5>History</h5>
-          <div className="log">
+          <div className={`log${isActive(lead) ? " live" : ""}`}>
             {[...log].reverse().map((e, i) => (
               <div key={i} className={i === 0 && isActive(lead) ? "now" : ""}><small>{fmtDay(e.at)}, {fmtTime(e.at)} IST</small> {e.t}</div>
             ))}
