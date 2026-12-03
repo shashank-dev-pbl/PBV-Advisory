@@ -2,9 +2,9 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { act, aiHook, giveFounder, setRound } from "./actions";
+import { act, giveFounder, setRound } from "./actions";
 import {
-  CLOSED, MESSAGE_KEYS, REPLY_TAG, SOURCES, STAGE_LABEL, fmtDay, fmtTime, isActive, missingAll, missingFor, msgFor, needsFounder, renderTpl, sourceName,
+  CLOSED, MESSAGE_KEYS, REPLY_TAG, STAGE_LABEL, fmtDay, fmtTime, isActive, missingAll, missingFor, msgFor, needsFounder, renderTpl,
   type Hit, type Lead, type LeadEvent, type Settings,
 } from "@/lib/outreach";
 import { useToast } from "./Toast";
@@ -19,7 +19,6 @@ export default function Drawer({ lead, hits, events, settings, onClose }: { lead
   const [toast, show] = useToast();
   const [err, setErr] = useState<string | null>(null);
   const [f, setF] = useState({ founderUrl: "", founderName: "", founderTitle: "", companyUrl: "" });
-  const [src5, setSrc5] = useState("");
   const [changing, setChanging] = useState(false);
   const [editing, setEditing] = useState(false);
   const [r, setR] = useState({ round: lead?.round_name ?? "", amount: lead?.round_amount ?? "", leadInvestor: lead?.lead_investor ?? "", description: lead?.description ?? "" });
@@ -48,12 +47,9 @@ export default function Drawer({ lead, hits, events, settings, onClose }: { lead
   let head: React.ReactNode = null;
 
   if (lead) {
-    const mine = hits.filter((h) => h.queue_id === lead.id);
-    const have = new Set(mine.map((h) => h.source));
-    const n = SOURCES.filter((s) => have.has(s.id)).length;
     const closed = !!CLOSED[lead.stage];
     const inSequence = ["conn_sent", "connected", "msg1", "fu1", "fu2"].includes(lead.stage);
-    // What the company's History shows: the sentences we logged, oldest first. Older leads (before the log existed) get one from their dates.
+    // What the company's History shows: the sentences we logged. Shown newest first, so the timeline grows upward. Older leads (before the log existed) get one from their dates.
     const mineEvents = events.filter((e) => e.queue_id === lead.id).map((e) => ({ at: e.at, t: e.detail! }));
     const log = mineEvents.length
       ? mineEvents
@@ -117,70 +113,6 @@ export default function Drawer({ lead, hits, events, settings, onClose }: { lead
           )}
         </div>
 
-        <div className="sec"><h5>Verification – {n} of {SOURCES.length} sources (need {c.minSources})</h5>
-          {SOURCES.map((s) => {
-            const h = mine.find((x) => x.source === s.id);
-            return (
-              <div className="src" key={s.id}>
-                <span className={`ic ${h ? "ok" : ""}`}>{h ? "✓" : "·"}</span>
-                <span style={{ flex: 1 }}>{h?.url ? <a href={h.url} target="_blank" rel="noreferrer">{s.name}</a> : s.name} <span className="muted" style={{ fontSize: 12 }}>– {s.role}</span></span>
-                <span className="muted">{h ? fmtDay(h.found_on) : lead.stage === "verifying" ? "checking…" : "not found"}</span>
-              </div>
-            );
-          })}
-          {mine.some((h) => h.source === "manual" || h.source === "import") && <p className="muted" style={{ fontSize: 12, margin: "8px 0 0" }}>{sourceName(mine.find((h) => h.source === "manual" || h.source === "import")!.source)}: skipped verification.</p>}
-          <p className="muted" style={{ fontSize: 12, margin: "8px 0 0" }}>Match rule: same company (name), the round announced within 21 days, amount within ±15%. An article with a different amount is flagged here for a look instead of counting.</p>
-          {["discovered", "verifying", "ready"].includes(lead.stage) && !have.has("s5") && (
-            <div style={{ display: "flex", gap: 6, marginTop: 8 }}>
-              <input className="mono" style={{ flex: 1, border: "1px solid var(--o-line)", borderRadius: 7, padding: "5px 8px" }} placeholder="Link to the company or investor post (optional)" value={src5} onChange={(e) => setSrc5(e.target.value)} />
-              <button className="btn sm" disabled={pending} onClick={() => run("confirm_source", { source: "s5", url: src5 }, "Marked as confirmed")}>Confirmed by company post</button>
-            </div>
-          )}
-        </div>
-
-        <div className="sec"><h5>Who we contact</h5>
-          <div className="kv">
-            <div>Name</div><div>{lead.founder_name || "–"}</div>
-            <div>Title</div><div>{lead.founder_title || "–"}</div>
-            <div>LinkedIn</div><div>{lead.founder_url ? <a href={ext(lead.founder_url)!} target="_blank" rel="noreferrer">{lead.founder_url.replace(/^https?:\/\/(www\.)?/, "")}</a> : <span className="tag warn">{lead.flag === "no_founder" ? "No founder found – needs manual lookup" : lead.flag === "needs_review" ? "Company unclear – needs manual lookup" : "Not found yet – the extension looks it up"}</span>}</div>
-            <div>Connection</div><div>{lead.already_first ? "Already 1st degree – invite step skipped" : lead.connect_sent_at ? "Invite sent" : "Not connected – invite first"}</div>
-          </div>
-          {(lead.founder_candidates ?? []).filter((x) => x.url !== lead.founder_url).length > 0 && (
-            <p className="muted" style={{ fontSize: 12, margin: "8px 0 0" }}>Others considered: {(lead.founder_candidates ?? []).filter((x) => x.url !== lead.founder_url).map((x) => `${x.name}${x.title ? ` (${x.title})` : ""}`).join(", ")}</p>
-          )}
-          {!needsFounder(lead) && !changing && ["discovered", "verifying", "ready"].includes(lead.stage) && (
-            <p style={{ fontSize: 12, margin: "8px 0 0" }}><a href="#" style={{ color: "#1f4e79", textDecoration: "underline" }} onClick={(e) => { e.preventDefault(); setChanging(true); }}>Change founder</a> <span className="muted">(wrong person or link)</span></p>
-          )}
-          {(needsFounder(lead) || changing) && ["discovered", "verifying", "ready"].includes(lead.stage) && (
-            <div style={{ marginTop: 10, padding: 10, background: "#f8f3e6", border: "1px solid var(--o-line)", borderRadius: 8 }}>
-              <b style={{ fontSize: 12.5 }}>{changing ? "Change the founder" : "Give the founder by hand"}</b>
-              <div className="field" style={{ display: "grid", gap: 6, marginTop: 6 }}>
-                <input placeholder="Founder's LinkedIn profile link (linkedin.com/in/…)" value={f.founderUrl} onChange={(e) => setF({ ...f, founderUrl: e.target.value })} />
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
-                  <input placeholder="Founder's name" value={f.founderName} onChange={(e) => setF({ ...f, founderName: e.target.value })} />
-                  <input placeholder="Title (optional)" value={f.founderTitle} onChange={(e) => setF({ ...f, founderTitle: e.target.value })} />
-                </div>
-                {!lead.linkedin_company_url && <input placeholder="Company's LinkedIn page (optional)" value={f.companyUrl} onChange={(e) => setF({ ...f, companyUrl: e.target.value })} />}
-              </div>
-              <button className="btn pri sm" style={{ marginTop: 8 }} disabled={pending} onClick={() => start(async () => {
-                setErr(null);
-                const r = await giveFounder({ id: lead.id, ...f });
-                if (!r.ok) return setErr(r.error);
-                show("Founder saved"); setChanging(false); router.refresh();
-              })}>Save founder</button>
-              {changing && <button className="btn sm" style={{ marginTop: 8, marginLeft: 6 }} onClick={() => setChanging(false)}>Cancel</button>}
-              {err && <p className="err" style={{ margin: "8px 0 0" }}>{err}</p>}
-            </div>
-          )}
-        </div>
-
-        <div className="sec"><h5>AI line about the company</h5>
-          <div className="msg"><textarea style={{ minHeight: 54 }} defaultValue={lead.hook ?? ""} key={`h${lead.id}-${lead.hook}`} onBlur={(e) => e.target.value.trim() !== (lead.hook ?? "") && run("set_hook", { text: e.target.value.trim() }, "Saved")} placeholder="Nothing specific found in the articles. Messages work without it." /></div>
-          <p className="muted" style={{ fontSize: 12, margin: "-4px 0 0" }}>Written from the articles that confirmed the round. Edit it here; it flows into the messages below.{" "}
-            {["discovered", "verifying", "ready"].includes(lead.stage) && <a href="#" onClick={(e) => { e.preventDefault(); start(async () => { const r = await aiHook(lead.id); if (!r.ok) return setErr(r.error); show("Line written"); router.refresh(); }); }}>Write it with AI</a>}
-          </p>
-        </div>
-
         <div className="sec"><h5>Messages for this company</h5>
           {MESSAGE_KEYS.map((k) => {
             const text = msgFor(lead, k, settings);
@@ -207,8 +139,8 @@ export default function Drawer({ lead, hits, events, settings, onClose }: { lead
 
         <div className="sec"><h5>History</h5>
           <div className="log">
-            {log.map((e, i) => (
-              <div key={i} className={i === log.length - 1 && isActive(lead) ? "now" : ""}><small>{fmtDay(e.at)}, {fmtTime(e.at)} IST</small> {e.t}</div>
+            {[...log].reverse().map((e, i) => (
+              <div key={i} className={i === 0 && isActive(lead) ? "now" : ""}><small>{fmtDay(e.at)}, {fmtTime(e.at)} IST</small> {e.t}</div>
             ))}
           </div>
         </div>

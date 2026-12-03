@@ -2,6 +2,9 @@
 // (outreach_queue and friends). Each deployment reads its own project, so dev and prod never share a lead.
 // Client-safe: no server imports here.
 
+// One message of the conversation the extension read from LinkedIn. "raw" is a plain copy of the page when its messages could not be told apart.
+export type ThreadMessage = { who: "us" | "them" | "raw"; name?: string; at?: string; text: string };
+
 export type Lead = {
   id: number;
   company_name: string;
@@ -40,6 +43,7 @@ export type Lead = {
   flag: "needs_review" | "no_founder" | null;
   reply_text: string | null;
   reply_label: string | null;
+  thread: ThreadMessage[] | null;
   overrides: Record<string, string>;
   referred_from: number | null;
 };

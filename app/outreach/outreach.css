@@ -110,16 +110,25 @@
 .ob .msg textarea { width: 100%; border: 0; padding: 10px; min-height: 96px; resize: vertical; border-radius: 0 0 8px 8px; font-size: 13px; line-height: 1.5; background: #fff; }
 .ob .msg textarea:focus { outline: 2px solid var(--o-accent-soft); }
 .ob .over { color: var(--o-bad); font-weight: 600; }
-.ob .log div { font-size: 12.5px; padding: 4px 0; border-left: 2px solid var(--o-line); padding-left: 10px; margin-left: 4px; }
+.ob .log { position: relative; }
+.ob .log div { font-size: 12.5px; position: relative; padding: 4px 0 12px 22px; }
+.ob .log div:last-child { padding-bottom: 4px; }
+.ob .log div::before { content: ""; position: absolute; left: 0; top: 7px; width: 10px; height: 10px; border-radius: 50%; background: #b9ae93; box-sizing: border-box; }
+.ob .log div:not(:last-child)::after { content: ""; position: absolute; left: 4px; top: 17px; bottom: -7px; width: 2px; background: #cfc6ae; }
 .ob .log small { color: var(--o-muted); }
-.ob .log div.now { border-left-color: var(--o-accent); position: relative; }
-.ob .log div.now::before { content: ""; position: absolute; left: -6px; top: 9px; width: 10px; height: 10px; border-radius: 50%; background: var(--o-accent); animation: ob-pulse 1.8s ease-out infinite; }
+.ob .log div.now::before { background: var(--o-accent); animation: ob-pulse 1.8s ease-out infinite; }
 @keyframes ob-pulse { 0% { box-shadow: 0 0 0 0 rgba(0,77,0,.45); } 100% { box-shadow: 0 0 0 9px rgba(0,77,0,0); } }
 @media (prefers-reduced-motion: reduce) { .ob .log div.now::before { animation: none; } }
 /* queue */
 .ob .q { display: grid; grid-template-columns: 1fr 300px; gap: 14px; margin-bottom: 14px; }
 .ob .reply { background: #f1f6ee; border: 1px solid #d3e3cc; border-radius: 8px; padding: 10px 12px; margin: 8px 0; font-size: 13.5px; white-space: pre-wrap; }
 .ob .thread { font-size: 12.5px; color: var(--o-muted); border-left: 2px solid var(--o-line); padding-left: 10px; margin: 8px 0; white-space: pre-wrap; max-height: 120px; overflow: auto; }
+.ob .convo { display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; margin: 8px 0; padding: 10px; background: #fff; border: 1px solid var(--o-line); border-radius: 8px; }
+.ob .convo .m { max-width: 84%; padding: 8px 11px; border-radius: 10px; font-size: 13.5px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ob .convo .m .meta { font-size: 11px; color: var(--o-muted); margin-bottom: 2px; }
+.ob .convo .m.us { align-self: flex-end; background: #e6efe1; }
+.ob .convo .m.them { align-self: flex-start; background: #f3ede0; }
+.ob .convo .m.raw { align-self: stretch; max-width: 100%; background: #f6f6f3; font-size: 12.5px; color: var(--o-muted); }
 .ob .q textarea { width: 100%; border: 1px solid var(--o-line); border-radius: 7px; padding: 8px; min-height: 70px; background: #fff; }
 .ob .actions { display: flex; flex-direction: column; gap: 6px; }
 /* forms */

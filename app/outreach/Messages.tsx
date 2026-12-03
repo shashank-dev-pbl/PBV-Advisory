@@ -11,7 +11,7 @@ const SAMPLE: Lead = {
   fu1_sent_at: null, fu2_sent_at: null, replied_at: null, verified_at: null, attempts: 0, last_error: null, created_at: "", updated_at: "", stage_since: "",
   round_name: "Series A", round_amount: "₹62 Cr", lead_investor: "Kaveri Ventures", investors: "Kaveri Ventures, Banyan Seed Fund", description: null, announced_on: null,
   hook: "Read that the round goes into taking the cold-storage network from 4 to 12 districts.", approved: false, paused: false, already_first: false, flag: null,
-  reply_text: null, reply_label: null, overrides: {}, referred_from: null,
+  reply_text: null, reply_label: null, thread: null, overrides: {}, referred_from: null,
 };
 const VARS = ["first_name", "full_name", "company", "round", "amount", "lead_investor", "investors", "sector", "city", "hook"];
 

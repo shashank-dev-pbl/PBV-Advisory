@@ -23,7 +23,7 @@ function Card({ l, hits, s, onOpen }: { l: Lead; hits: Hit[]; s: Settings; onOpe
       <b>{l.company_name}</b>
       <div className="m">{[l.round_name, l.round_amount || l.total_raised_text, l.hq].filter(Boolean).join(" · ") || "No round details"}</div>
       <div className="m">{l.founder_name || (l.flag ? "Founder not found" : "Founder not looked up yet")}</div>
-      <div className="dots">{SOURCES.map((x) => <i key={x.id} className={have.has(x.id) ? "on" : ""} title={x.name} />)}<span>{n}/{SOURCES.length} sources</span></div>
+      {["discovered", "verifying"].includes(l.stage) && <div className="dots">{SOURCES.map((x) => <i key={x.id} className={have.has(x.id) ? "on" : ""} title={x.name} />)}<span>{n}/{SOURCES.length} sources</span></div>}
       <div className="f"><span>{age === 0 ? "today" : `${age}d in stage`}</span><span>{lookup}{" "}{gaps.length > 0 && <span className="tag bad" title={`Messages need: ${gaps.join(", ")}`}>Details missing</span>}{" "}{flag}{l.already_first && ["ready", "verifying", "discovered"].includes(l.stage) && <span className="tag acc">1st degree</span>}</span></div>
     </div>
   );
@@ -61,10 +61,10 @@ export default function Pipeline({ leads, hits, events, settings, openId }: { le
         <span className="muted" style={{ fontSize: 12.5, marginLeft: "auto" }}>Gold = verification · Blue = automated outreach · Green = Swetha</span>
       </div>
 
-      {leads.length === 0 && <div className="banner">Nothing here yet. Companies appear when Source 1 is connected and the daily scan runs, or when you add one by hand on the Sources page.</div>}
+      {leads.length === 0 && <div className="banner">Nothing here yet. Import companies from the startup funding dashboard, or add one by hand with + Add lead.</div>}
 
       <div className="board">
-        {STAGES.map((s) => {
+        {STAGES.filter((s) => !["discovered", "verifying"].includes(s.id) || leads.some((l) => l.stage === s.id)).map((s) => {
           const ls = leads.filter((l) => l.stage === s.id && match(l));
           return (
             <div key={s.id} className={`col ${s.group}`}>
