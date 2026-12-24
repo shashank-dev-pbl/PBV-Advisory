@@ -78,6 +78,41 @@ export default function Drawer({ lead, hits, events, settings, onClose }: { lead
           </div>
         )}
 
+        <div className="sec"><h5>Founder</h5>
+          <div className="kv">
+            <div>Name</div><div>{lead.founder_name || "–"}</div>
+            <div>Title</div><div>{lead.founder_title || "–"}</div>
+            <div>LinkedIn</div><div>{lead.founder_url ? <a href={ext(lead.founder_url)!} target="_blank" rel="noreferrer">{lead.founder_url.replace(/^https?:\/\/(www\.)?/, "")}</a> : <span className="tag warn">{lead.flag === "no_founder" ? "No founder found – add by hand" : lead.flag === "needs_review" ? "Company unclear – add by hand" : "Not found yet – the extension looks it up"}</span>}</div>
+          </div>
+          {!needsFounder(lead) && !changing && ["discovered", "verifying", "ready"].includes(lead.stage) && (
+            <p style={{ fontSize: 12, margin: "8px 0 0" }}><a href="#" style={{ color: "#1f4e79", textDecoration: "underline" }} onClick={(e) => {
+              e.preventDefault();
+              setF({ founderUrl: lead.founder_url ?? "", founderName: lead.founder_name ?? "", founderTitle: lead.founder_title ?? "", companyUrl: "" });
+              setChanging(true);
+            }}>Edit founder</a> <span className="muted">(wrong person or link)</span></p>
+          )}
+          {(needsFounder(lead) || changing) && ["discovered", "verifying", "ready"].includes(lead.stage) && (
+            <div style={{ marginTop: 10, padding: 10, background: "#f8f3e6", border: "1px solid var(--o-line)", borderRadius: 8 }}>
+              <div className="field" style={{ display: "grid", gap: 6 }}>
+                <input placeholder="Founder's LinkedIn profile link (linkedin.com/in/…)" value={f.founderUrl} onChange={(e) => setF({ ...f, founderUrl: e.target.value })} />
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
+                  <input placeholder="Founder's name" value={f.founderName} onChange={(e) => setF({ ...f, founderName: e.target.value })} />
+                  <input placeholder="Title (optional)" value={f.founderTitle} onChange={(e) => setF({ ...f, founderTitle: e.target.value })} />
+                </div>
+                {!lead.linkedin_company_url && <input placeholder="Company's LinkedIn page (optional)" value={f.companyUrl} onChange={(e) => setF({ ...f, companyUrl: e.target.value })} />}
+              </div>
+              <button className="btn pri sm" style={{ marginTop: 8 }} disabled={pending} onClick={() => start(async () => {
+                setErr(null);
+                const res = await giveFounder({ id: lead.id, ...f });
+                if (!res.ok) return setErr(res.error);
+                show("Founder saved"); setChanging(false); router.refresh();
+              })}>Save founder</button>
+              {changing && <button className="btn sm" style={{ marginTop: 8, marginLeft: 6 }} onClick={() => setChanging(false)}>Cancel</button>}
+              {err && <p className="err" style={{ margin: "8px 0 0" }}>{err}</p>}
+            </div>
+          )}
+        </div>
+
         <div className="sec"><h5>Funding round</h5><div className="kv">
           <div>Round</div><div>{lead.round_name || "–"}</div>
           <div>Amount</div><div>{lead.round_amount || lead.total_raised_text || "–"}</div>
@@ -89,7 +124,7 @@ export default function Drawer({ lead, hits, events, settings, onClose }: { lead
         </div>
           {lead.last_error?.startsWith("Not sent yet") && <p className="err" style={{ margin: "8px 0 0" }}>{lead.last_error}</p>}
           {isActive(lead) && !["replied", "interested"].includes(lead.stage) && !editing && (
-            <p style={{ fontSize: 12, margin: "8px 0 0" }}><a href="#" style={{ color: "#1f4e79", textDecoration: "underline" }} onClick={(e) => { e.preventDefault(); setEditing(true); }}>Edit round details</a> <span className="muted">(messages need the round, amount and lead investor)</span></p>
+            <p style={{ fontSize: 12, margin: "8px 0 0" }}><a href="#" style={{ color: "#1f4e79", textDecoration: "underline" }} onClick={(e) => { e.preventDefault(); setEditing(true); }}>Edit round details</a> <span className="muted">(messages need the amount)</span></p>
           )}
           {editing && (
             <div style={{ marginTop: 10, padding: 10, background: "#f8f3e6", border: "1px solid var(--o-line)", borderRadius: 8 }}>
