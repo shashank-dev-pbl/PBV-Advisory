@@ -78,6 +78,14 @@ export default function Drawer({ lead, hits, events, settings, onClose }: { lead
           </div>
         )}
 
+        <div className="sec"><h5>Company</h5><div className="kv">
+          <div>HQ location</div><div>{lead.hq || "–"}</div>
+          <div>Sector</div><div>{lead.sector || "–"}</div>
+          <div>What they do</div><div>{lead.description || "–"}</div>
+          <div>Website</div><div>{lead.website ? <a href={ext(lead.website)!} target="_blank" rel="noreferrer">{lead.website}</a> : "–"}</div>
+          <div>Company page</div><div>{lead.linkedin_company_url ? <a href={ext(lead.linkedin_company_url)!} target="_blank" rel="noreferrer">LinkedIn</a> : "–"}</div>
+        </div></div>
+
         <div className="sec"><h5>Founder</h5>
           <div className="kv">
             <div>Name</div><div>{lead.founder_name || "–"}</div>
@@ -85,11 +93,13 @@ export default function Drawer({ lead, hits, events, settings, onClose }: { lead
             <div>LinkedIn</div><div>{lead.founder_url ? <a href={ext(lead.founder_url)!} target="_blank" rel="noreferrer">{lead.founder_url.replace(/^https?:\/\/(www\.)?/, "")}</a> : <span className="tag warn">{lead.flag === "no_founder" ? "No founder found – add by hand" : lead.flag === "needs_review" ? "Company unclear – add by hand" : "Not found yet – the extension looks it up"}</span>}</div>
           </div>
           {!needsFounder(lead) && !changing && ["discovered", "verifying", "ready"].includes(lead.stage) && (
-            <p style={{ fontSize: 12, margin: "8px 0 0" }}><a href="#" style={{ color: "#1f4e79", textDecoration: "underline" }} onClick={(e) => {
-              e.preventDefault();
-              setF({ founderUrl: lead.founder_url ?? "", founderName: lead.founder_name ?? "", founderTitle: lead.founder_title ?? "", companyUrl: "" });
-              setChanging(true);
-            }}>Edit founder</a> <span className="muted">(wrong person or link)</span></p>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8 }}>
+              <button className="btn sm" onClick={() => {
+                setF({ founderUrl: lead.founder_url ?? "", founderName: lead.founder_name ?? "", founderTitle: lead.founder_title ?? "", companyUrl: "" });
+                setChanging(true);
+              }}>Edit founder</button>
+              <span className="muted" style={{ fontSize: 12 }}>Wrong person or link</span>
+            </div>
           )}
           {(needsFounder(lead) || changing) && ["discovered", "verifying", "ready"].includes(lead.stage) && (
             <div style={{ marginTop: 10, padding: 10, background: "#f8f3e6", border: "1px solid var(--o-line)", borderRadius: 8 }}>
@@ -118,13 +128,13 @@ export default function Drawer({ lead, hits, events, settings, onClose }: { lead
           <div>Amount</div><div>{lead.round_amount || lead.total_raised_text || "–"}</div>
           <div>Lead investor</div><div>{lead.lead_investor || "–"}</div>
           <div>All investors</div><div>{lead.investors || "–"}</div>
-          <div>What they do</div><div>{lead.description || "–"}</div>
-          <div>Website</div><div>{lead.website ? <a href={ext(lead.website)!} target="_blank" rel="noreferrer">{lead.website}</a> : "–"}</div>
-          <div>Company page</div><div>{lead.linkedin_company_url ? <a href={ext(lead.linkedin_company_url)!} target="_blank" rel="noreferrer">LinkedIn</a> : "–"}</div>
         </div>
           {lead.last_error?.startsWith("Not sent yet") && <p className="err" style={{ margin: "8px 0 0" }}>{lead.last_error}</p>}
           {isActive(lead) && !["replied", "interested"].includes(lead.stage) && !editing && (
-            <p style={{ fontSize: 12, margin: "8px 0 0" }}><a href="#" style={{ color: "#1f4e79", textDecoration: "underline" }} onClick={(e) => { e.preventDefault(); setEditing(true); }}>Edit round details</a> <span className="muted">(messages need the amount)</span></p>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8 }}>
+              <button className="btn sm" onClick={() => setEditing(true)}>Edit round details</button>
+              <span className="muted" style={{ fontSize: 12 }}>Messages need the amount</span>
+            </div>
           )}
           {editing && (
             <div style={{ marginTop: 10, padding: 10, background: "#f8f3e6", border: "1px solid var(--o-line)", borderRadius: 8 }}>

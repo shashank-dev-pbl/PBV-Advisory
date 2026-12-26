@@ -11,6 +11,7 @@
 .ob button { font: inherit; cursor: pointer; }
 .ob input, .ob select, .ob textarea { font: inherit; color: inherit; }
 .ob a { color: inherit; }
+.ob .drawer .kv a { color: #0a66c2; text-decoration: underline; overflow-wrap: anywhere; }
 .ob .app { display: grid; grid-template-columns: 232px 1fr; min-height: 100vh; }
 .ob aside { background: var(--o-side); color: #e8e5de; padding: 20px 12px; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; }
 .ob .brand { padding: 0 10px 18px; border-bottom: 1px solid #34322e; margin-bottom: 12px; }

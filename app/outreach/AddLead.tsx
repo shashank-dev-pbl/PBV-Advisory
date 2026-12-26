@@ -34,14 +34,14 @@ export default function AddLead() {
           <h3>Add a lead by hand</h3>
           <div className="form" style={{ gridTemplateColumns: "repeat(3, minmax(0, 1fr))" }}>
             <div className="field"><label>Company name *</label><input value={f.company} onChange={set("company")} /></div>
+            <div className="field"><label>HQ location</label><input placeholder="Bengaluru" value={f.hq} onChange={set("hq")} /></div>
+            <div className="field"><label>Sector</label><input placeholder="Fintech, AI - SaaS…" value={f.sector} onChange={set("sector")} /></div>
             <div className="field"><label>Website</label><input placeholder="https://…" value={f.website} onChange={set("website")} /></div>
             <div className="field"><label>Company LinkedIn page</label><input placeholder="linkedin.com/company/…" value={f.companyUrl} onChange={set("companyUrl")} /></div>
             <div className="field"><label>Round</label><input list="ob-rounds" placeholder="Seed, Series A…" value={f.round} onChange={set("round")} />
               <datalist id="ob-rounds">{["Pre-seed", "Seed", "Pre-Series A", "Series A", "Series B"].map((r) => <option key={r} value={r} />)}</datalist></div>
             <div className="field"><label>Amount</label><input placeholder="₹9 Cr or $3.2M" value={f.amount} onChange={set("amount")} /></div>
             <div className="field"><label>Lead investor</label><input value={f.leadInvestor} onChange={set("leadInvestor")} /></div>
-            <div className="field"><label>Sector</label><input value={f.sector} onChange={set("sector")} /></div>
-            <div className="field"><label>City</label><input value={f.hq} onChange={set("hq")} /></div>
             <div className="field"><label>What they do</label><input value={f.description} onChange={set("description")} /></div>
             <div className="field"><label>Founder name</label><input value={f.founderName} onChange={set("founderName")} /></div>
             <div className="field"><label>Founder title</label><input placeholder="Co-Founder & CEO" value={f.founderTitle} onChange={set("founderTitle")} /></div>
